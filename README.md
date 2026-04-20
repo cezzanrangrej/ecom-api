@@ -24,6 +24,11 @@ This repository hosts the source code for a feature-rich eCommerce application b
 ## API Documentation
 You can access the full API documentation via Swagger at the root URL of the deployed application:
 
+- Live Swagger UI: [https://ecommerce-apis-nestjs.onrender.com](https://ecommerce-apis-nestjs.onrender.com)
+- Generated OpenAPI file in this repo: [`swagger.json`](./swagger.json)
+- Human-readable API guide: [`docs/api-documentation.md`](./docs/api-documentation.md)
+- Expected API failures guide: [`docs/expected-api-failures.md`](./docs/expected-api-failures.md)
+
 ## Relationships
 - User to Cart: One-to-One relationship (A user can have one cart).
 - User to Order: One-to-Many relationship (One user can place multiple orders).
