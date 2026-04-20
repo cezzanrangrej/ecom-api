@@ -15,10 +15,9 @@ async function bootstrap() {
     app.use(cookieParser());
     console.log("✅ Middleware applied");
 
-    // Swagger configuration
     const options = new DocumentBuilder()
       .setTitle('E-Commerce Application APIs')
-      .setDescription('E-commerce backend APIs with JWT auth and role-based access')
+      .setDescription('E-commerce backend APIs')
       .setVersion('1.0')
       .addBearerAuth()
       .addTag('E-Commerce')
@@ -36,7 +35,7 @@ async function bootstrap() {
     console.log(`🔥 Server is running on port: ${PORT}`);
   } catch (error) {
     console.error("❌ Application failed to start:", error);
-    process.exit(1); // ensures Render logs show crash reason
+    process.exit(1);
   }
 }
 
