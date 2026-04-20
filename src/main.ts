@@ -5,35 +5,39 @@ import * as cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
-  app.use(cookieParser());
+  try {
+    console.log("🚀 Starting NestJS application...");
 
-  // Swagger configuration
-  const options = new DocumentBuilder()
-    .setTitle('E-Commerce Application APIs')
-    .setDescription(
-      `These APIs are part of an e-commerce application. The application includes the following entities:
-  
-  - [User]: A user can have one role (default is 'customer'). Users can own a [Cart], place [Order]s, and write [Review]s.
-  - [Product]: Products belong to [Category] and can be added to [CartItem]s and [OrderItem]s.
-  - [Cart]: A [User] can have a [Cart], and the cart contains multiple [CartItem]s.
-  - [Order]: Users can place orders that include multiple [OrderItem]s.
-  - [Category]: Categories contain multiple products, creating a One-to-Many relationship with [Product].
-  - [Review]: Users can write reviews for products. Each [Product] can have multiple reviews, creating a One-to-Many relationship between [Product] and [Review].
+    const app = await NestFactory.create(AppModule);
+    console.log("✅ App created");
 
-  The application uses JWT for authentication and bcrypt for password hashing.
-  There are two main roles: [User, Admin]. Admins have full access to manage users, products, categories, and orders, while regular users can view products, place orders, manage their cart, and leave reviews. 
-  `,
-    )
-    .setVersion('1.0')
-    .addBearerAuth()
-    .addTag('E-Commerce')
-    .build();
+    app.useGlobalPipes(new ValidationPipe());
+    app.use(cookieParser());
+    console.log("✅ Middleware applied");
 
-  const document = SwaggerModule.createDocument(app, options);
-  SwaggerModule.setup('/', app, document);
+    // Swagger configuration
+    const options = new DocumentBuilder()
+      .setTitle('E-Commerce Application APIs')
+      .setDescription('E-commerce backend APIs with JWT auth and role-based access')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .addTag('E-Commerce')
+      .build();
 
-  await app.listen(process.env.PORT || 3000);
+    const document = SwaggerModule.createDocument(app, options);
+    SwaggerModule.setup('/', app, document);
+
+    console.log("✅ Swagger setup complete");
+
+    const PORT = process.env.PORT || 3000;
+
+    await app.listen(PORT);
+
+    console.log(`🔥 Server is running on port: ${PORT}`);
+  } catch (error) {
+    console.error("❌ Application failed to start:", error);
+    process.exit(1); // ensures Render logs show crash reason
+  }
 }
+
 bootstrap();
