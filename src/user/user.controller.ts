@@ -12,7 +12,7 @@ import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { ACGuard, UseRoles } from 'nest-access-control';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiParam, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('users') // Tag for grouping in Swagger
 @Controller('user')
@@ -39,6 +39,7 @@ export class UserController {
     resource: 'users',
   })
   @ApiOperation({ summary: 'Fetch 1 User with User Id' })
+  @ApiParam({ name: 'id', description: 'The user ID', example: 1 })
   findOne(@Param('id') id: number) {
     return this.usersService.findOne(id);
   }
@@ -51,6 +52,8 @@ export class UserController {
     resource: 'users',
   })
   @ApiOperation({ summary: 'Update the existing User' })
+  @ApiParam({ name: 'id', description: 'The user ID', example: 1 })
+  @ApiBody({ type: UpdateUserDto })
   update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(id, updateUserDto);
   }
@@ -63,6 +66,7 @@ export class UserController {
     resource: 'users',
   })
   @ApiOperation({ summary: 'Delete the existing User' })
+  @ApiParam({ name: 'id', description: 'The user ID', example: 1 })
   remove(@Param('id') id: number) {
     return this.usersService.remove(id);
   }

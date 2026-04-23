@@ -14,7 +14,7 @@ import { RegisterUserDto } from './dto/user-register.dto';
 import { User } from 'src/user/entities/user.entity';
 import { CurrentUserGuard } from './guards/current-user.guard';
 import { CurrentUser } from './decorators/user.decorator';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('auth') // Tag for grouping in Swagger
 @Controller('auth')
@@ -23,6 +23,7 @@ export class AuthController {
 
   @Post('login')
   @ApiOperation({ summary: 'Login User' })
+  @ApiBody({ type: UserLoginDTO })
   async userLogin(@Body() userLoginDto: UserLoginDTO, @Res() res: Response) {
     const { token, user } = await this.authService.login(userLoginDto);
 
@@ -37,6 +38,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register User' })
+  @ApiBody({ type: RegisterUserDto })
   async userRegistration(@Body() createUserDto: RegisterUserDto) {
     return this.authService.register(createUserDto);
   }

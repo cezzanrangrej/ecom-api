@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "E-Commerce Application APIs",
-    "description": "Generated from the current NestJS controllers, DTOs, and guards in this repository.",
+    "title": "E-Commerce API",
+    "description": "Complete REST API documentation for the E-Commerce application with authentication, product management, cart, orders, and reviews.",
     "version": "1.0.0"
   },
   "servers": [
@@ -11,13 +11,15 @@
     }
   ],
   "tags": [
-    { "name": "auth" },
-    { "name": "users" },
-    { "name": "categories" },
-    { "name": "products" },
-    { "name": "carts" },
-    { "name": "orders" },
-    { "name": "reviews" }
+    { "name": "auth", "description": "Authentication endpoints" },
+    { "name": "users", "description": "User management" },
+    { "name": "categories", "description": "Category management" },
+    { "name": "products", "description": "Product catalog" },
+    { "name": "cart", "description": "Shopping cart" },
+    { "name": "cart-items", "description": "Cart items" },
+    { "name": "orders", "description": "Order management" },
+    { "name": "order-items", "description": "Order items" },
+    { "name": "reviews", "description": "Product reviews" }
   ],
   "paths": {
     "/auth/login": {
@@ -235,19 +237,22 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" }
+            "schema": { "type": "string" },
+            "description": "Sort order (e.g., '-name' for descending or 'name' for ascending)"
           },
           {
             "name": "categoryId",
             "in": "query",
             "required": false,
-            "schema": { "type": "number" }
+            "schema": { "type": "number" },
+            "description": "Filter by category ID"
           },
           {
             "name": "productName",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" }
+            "schema": { "type": "string" },
+            "description": "Filter by product name"
           }
         ],
         "responses": {
@@ -324,7 +329,7 @@
     },
     "/cart": {
       "get": {
-        "tags": ["carts"],
+        "tags": ["cart"],
         "summary": "Fetch Login User Cart data",
         "security": [{ "bearerAuth": [] }],
         "responses": {
@@ -337,7 +342,7 @@
     },
     "/cart/add": {
       "post": {
-        "tags": ["carts"],
+        "tags": ["cart"],
         "summary": "Add Product to Cart",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
@@ -358,7 +363,7 @@
     },
     "/cart/remove": {
       "delete": {
-        "tags": ["carts"],
+        "tags": ["cart"],
         "summary": "Remove Product from Cart",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
@@ -380,7 +385,7 @@
     },
     "/cart/update": {
       "patch": {
-        "tags": ["carts"],
+        "tags": ["cart"],
         "summary": "Update Product quantity existing in Cart",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
@@ -393,6 +398,66 @@
         },
         "responses": {
           "200": { "description": "Cart updated" },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" }
+        }
+      }
+    },
+    "/cart-items": {
+      "post": {
+        "tags": ["cart-items"],
+        "summary": "Add a product to cart",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCartItemDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Product added to cart" },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" }
+        }
+      },
+      "delete": {
+        "tags": ["cart-items"],
+        "summary": "Remove a product from cart",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RemoveCartItemDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Product removed from cart" },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" }
+        }
+      },
+      "patch": {
+        "tags": ["cart-items"],
+        "summary": "Update product quantity in cart",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCartItemDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Cart item updated" },
           "400": { "$ref": "#/components/responses/ValidationError" },
           "401": { "$ref": "#/components/responses/UnauthorizedError" },
           "403": { "$ref": "#/components/responses/ForbiddenError" },
@@ -460,6 +525,28 @@
         }
       }
     },
+    "/order-item/order/{orderId}": {
+      "get": {
+        "tags": ["order-items"],
+        "summary": "Fetch all items in an order",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "number" },
+            "description": "The order ID"
+          }
+        ],
+        "responses": {
+          "200": { "description": "List order items" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" }
+        }
+      }
+    },
     "/review/all": {
       "get": {
         "tags": ["reviews"],
@@ -516,7 +603,8 @@
             "name": "productId",
             "in": "path",
             "required": true,
-            "schema": { "type": "number" }
+            "schema": { "type": "number" },
+            "description": "The product ID"
           }
         ],
         "responses": {
@@ -545,7 +633,8 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "bearerFormat": "JWT",
+        "description": "Enter your JWT token"
       }
     },
     "parameters": {
@@ -553,7 +642,8 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "schema": { "type": "number" }
+        "schema": { "type": "number" },
+        "description": "Resource ID"
       }
     },
     "responses": {
@@ -578,33 +668,65 @@
         "type": "object",
         "required": ["email", "password"],
         "properties": {
-          "email": { "type": "string", "example": "example@gmail.com" },
-          "password": { "type": "string", "example": "Qwerty123" }
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The email of User",
+            "example": "example@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "The password of User",
+            "example": "Qwerty123"
+          }
         }
       },
       "RegisterUserDto": {
         "type": "object",
         "required": ["name", "email", "password"],
         "properties": {
-          "name": { "type": "string", "example": "Test" },
-          "email": { "type": "string", "format": "email", "example": "test@gmail.com" },
-          "password": { "type": "string", "minLength": 7, "example": "Qwerty123" }
+          "name": {
+            "type": "string",
+            "description": "The name of User",
+            "example": "Test"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The email of User",
+            "example": "test@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 7,
+            "description": "The password of User",
+            "example": "Qwerty123"
+          }
         }
       },
       "UpdateUserDto": {
         "type": "object",
         "required": ["name"],
         "properties": {
-          "name": { "type": "string", "example": "Shan" }
+          "name": {
+            "type": "string",
+            "description": "Updated name of User",
+            "example": "Shan"
+          }
         }
       },
       "CreateCategoryDto": {
         "type": "object",
         "required": ["name", "description"],
         "properties": {
-          "name": { "type": "string", "example": "Electronics" },
+          "name": {
+            "type": "string",
+            "description": "The name of category",
+            "example": "Electronics"
+          },
           "description": {
             "type": "string",
+            "description": "The description of category",
             "example": "Devices, gadgets, and accessories."
           }
         }
@@ -612,9 +734,14 @@
       "UpdateCategoryDto": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "example": "Electronics" },
+          "name": {
+            "type": "string",
+            "description": "The name of category",
+            "example": "Electronics"
+          },
           "description": {
             "type": "string",
+            "description": "The description of category",
             "example": "Devices, gadgets, and accessories."
           }
         }
@@ -623,53 +750,143 @@
         "type": "object",
         "required": ["name", "description", "price", "stock", "categoryId"],
         "properties": {
-          "name": { "type": "string", "example": "T-shirt" },
+          "name": {
+            "type": "string",
+            "description": "The name of product",
+            "example": "T-shirt"
+          },
           "description": {
             "type": "string",
+            "description": "The description of product",
             "example": "This is the dummy description of product"
           },
-          "price": { "type": "number", "example": 200 },
-          "stock": { "type": "number", "example": 50 },
-          "categoryId": { "type": "number", "example": 1 }
+          "price": {
+            "type": "number",
+            "description": "The price of product",
+            "example": 200
+          },
+          "stock": {
+            "type": "number",
+            "description": "The total stock of product available",
+            "example": 50
+          },
+          "categoryId": {
+            "type": "number",
+            "description": "Select the category of product",
+            "example": 1
+          }
         }
       },
       "UpdateProductDto": {
         "type": "object",
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "price": { "type": "number" },
-          "stock": { "type": "number" },
-          "categoryId": { "type": "number" }
+          "name": { "type": "string", "description": "The name of product" },
+          "description": { "type": "string", "description": "The description of product" },
+          "price": { "type": "number", "description": "The price of product" },
+          "stock": { "type": "number", "description": "The total stock of product available" },
+          "categoryId": { "type": "number", "description": "Select the category of product" }
         }
       },
       "UpdateProductStockDto": {
         "type": "object",
         "required": ["stock"],
         "properties": {
-          "stock": { "type": "number", "example": 500 }
+          "stock": {
+            "type": "number",
+            "description": "The stock of product available",
+            "example": 500
+          }
         }
       },
       "CreateCartDto": {
         "type": "object",
         "required": ["productId"],
         "properties": {
-          "productId": { "type": "number", "example": 1 }
+          "productId": {
+            "type": "number",
+            "description": "The Id of product",
+            "example": 1
+          }
         }
       },
       "RemoveFromCartDTO": {
         "type": "object",
         "required": ["productId"],
         "properties": {
-          "productId": { "type": "number", "example": 1 }
+          "productId": {
+            "type": "number",
+            "description": "The Id of product",
+            "example": 1
+          }
         }
       },
       "UpdateCartDto": {
         "type": "object",
         "required": ["productId", "quantity"],
         "properties": {
-          "productId": { "type": "number", "example": 1 },
-          "quantity": { "type": "number", "example": 5 }
+          "productId": {
+            "type": "number",
+            "description": "The Id of product",
+            "example": 1
+          },
+          "quantity": {
+            "type": "number",
+            "description": "The quantity of product to update",
+            "example": 5
+          }
+        }
+      },
+      "CreateCartItemDto": {
+        "type": "object",
+        "required": ["productId", "cartId"],
+        "properties": {
+          "productId": {
+            "type": "number",
+            "description": "The product ID to add to cart",
+            "example": 3
+          },
+          "cartId": {
+            "type": "number",
+            "description": "The cart ID",
+            "example": 1
+          }
+        }
+      },
+      "UpdateCartItemDto": {
+        "type": "object",
+        "required": ["productId", "cartId", "quantity"],
+        "properties": {
+          "productId": {
+            "type": "number",
+            "description": "The product ID to update in cart",
+            "example": 3
+          },
+          "cartId": {
+            "type": "number",
+            "description": "The cart ID",
+            "example": 1
+          },
+          "quantity": {
+            "type": "number",
+            "description": "The updated quantity of product",
+            "example": 5
+          }
+        }
+      },
+      "RemoveCartItemDto": {
+        "type": "object",
+        "required": ["cartId", "productId"],
+        "properties": {
+          "cartId": {
+            "type": "number",
+            "description": "The cart ID",
+            "example": 1
+          },
+          "productId": {
+            "type": "number",
+            "description": "The product ID to remove from cart",
+            "example": 5
+          }
         }
       },
       "UpdateOrderDto": {
@@ -679,6 +896,7 @@
           "status": {
             "type": "string",
             "enum": ["pending", "confirmed", "shipped", "delivered", "canceled"],
+            "description": "The Status of Order",
             "example": "delivered"
           }
         }
@@ -687,12 +905,33 @@
         "type": "object",
         "required": ["rating", "comment", "productId"],
         "properties": {
-          "rating": { "type": "number", "minimum": 1, "maximum": 5, "example": 4 },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Give Rating between 1 to 5",
+            "example": 4
+          },
           "comment": {
             "type": "string",
-            "example": "The quality of the product was amazing."
+            "description": "The comment of Review",
+            "example": "The quality of the product was amazing. Thank you so much for this amazing product."
           },
-          "productId": { "type": "number", "example": 2 }
+          "productId": {
+            "type": "number",
+            "description": "The Product Id to Review",
+            "example": 2
+          }
+        }
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "shippingAddress": {
+            "type": "string",
+            "description": "Optional shipping address for the order",
+            "example": "123 Main St, City, Country"
+          }
         }
       }
     }

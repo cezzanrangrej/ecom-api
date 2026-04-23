@@ -14,7 +14,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ACGuard, UseRoles } from 'nest-access-control';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { User } from 'src/user/entities/user.entity';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiParam, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('orders') // Tag for grouping in Swagger
 @Controller('order')
@@ -65,6 +65,8 @@ export class OrderController {
     resource: 'orders',
   })
   @ApiOperation({ summary: 'Update Status of Order' })
+  @ApiParam({ name: 'id', description: 'The order ID', example: 1 })
+  @ApiBody({ type: UpdateOrderDto })
   async updateOrderStatus(
     @Param('id') id: number,
     @Body() updateOrderStatusDto: UpdateOrderDto,

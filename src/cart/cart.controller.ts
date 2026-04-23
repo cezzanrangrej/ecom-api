@@ -4,7 +4,6 @@ import {
   Post,
   Body,
   Patch,
-  Param,
   Delete,
   UseGuards,
 } from '@nestjs/common';
@@ -16,7 +15,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ACGuard, UseRoles } from 'nest-access-control';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { User } from 'src/user/entities/user.entity';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('carts') // Tag for grouping in Swagger
 @Controller('cart')

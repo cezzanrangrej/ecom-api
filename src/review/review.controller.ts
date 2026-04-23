@@ -14,7 +14,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ACGuard, UseRoles } from 'nest-access-control';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { User } from 'src/user/entities/user.entity';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiParam, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('reviews') // Tag for grouping in Swagger
 @Controller('review')
@@ -47,6 +47,7 @@ export class ReviewController {
 
   @Get('product/:productId')
   @ApiOperation({ summary: 'Fetch Reviews of Particular Product' })
+  @ApiParam({ name: 'productId', description: 'The product ID', example: 2 })
   async findByProductId(@Param('productId') productId: number) {
     return this.reviewService.findReviewsByProductId(productId);
   }
@@ -59,6 +60,7 @@ export class ReviewController {
     resource: 'reviews',
   })
   @ApiOperation({ summary: 'Give a review about particular product' })
+  @ApiBody({ type: CreateReviewDto })
   async create(
     @Body() createReviewDto: CreateReviewDto,
     @CurrentUser() user: User,
@@ -74,6 +76,7 @@ export class ReviewController {
     resource: 'reviews',
   })
   @ApiOperation({ summary: 'Delete the existing Review' })
+  @ApiParam({ name: 'id', description: 'The review ID', example: 1 })
   async deleteReview(@Param('id') id: number) {
     return this.reviewService.deleteReview(id);
   }

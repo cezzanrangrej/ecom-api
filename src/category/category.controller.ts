@@ -13,7 +13,7 @@ import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { ACGuard, UseRoles } from 'nest-access-control';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiParam, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('categories') // Tag for grouping in Swagger
 @Controller('category')
@@ -40,6 +40,7 @@ export class CategoryController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Fetch Category with Id' })
+  @ApiParam({ name: 'id', description: 'The category ID', example: 1 })
   async findOne(@Param('id') id: number) {
     return await this.categoryService.findOne(id);
   }
@@ -51,6 +52,8 @@ export class CategoryController {
     resource: 'categories',
   })
   @ApiOperation({ summary: 'Update the existing Category' })
+  @ApiParam({ name: 'id', description: 'The category ID', example: 1 })
+  @ApiBody({ type: UpdateCategoryDto })
   @Patch(':id')
   async update(
     @Param('id') id: number,
@@ -60,6 +63,7 @@ export class CategoryController {
   }
 
   @ApiOperation({ summary: 'Delete the existing Category' })
+  @ApiParam({ name: 'id', description: 'The category ID', example: 1 })
   @Delete(':id')
   @UseGuards(AuthGuard('jwt'), ACGuard)
   @UseRoles({
