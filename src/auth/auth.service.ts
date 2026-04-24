@@ -63,6 +63,12 @@ export class AuthService {
 
     await this.repo.save(user);
 
-    return user;
+    const token = await this.jwtService.signAsync({
+      email: user.email,
+      id: user.id,
+    });
+
+    delete user.password;
+    return { user, token };
   }
 }

@@ -33,14 +33,15 @@ export class AuthController {
       maxAge: 2 * 60 * 60 * 1000,
     });
 
-    return res.send({ success: true, user });
+    return res.send({ success: true, user, token });
   }
 
   @Post('register')
   @ApiOperation({ summary: 'Register User' })
   @ApiBody({ type: RegisterUserDto })
   async userRegistration(@Body() createUserDto: RegisterUserDto) {
-    return this.authService.register(createUserDto);
+    const { user, token } = await this.authService.register(createUserDto);
+    return { success: true, user, token };
   }
 
   @Get('status')
