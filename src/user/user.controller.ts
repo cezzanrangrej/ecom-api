@@ -7,12 +7,15 @@ import {
   Param,
   Delete,
   UseGuards,
+  ForbiddenException,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { ACGuard, UseRoles } from 'nest-access-control';
 import { ApiOperation, ApiTags, ApiParam, ApiBody } from '@nestjs/swagger';
+import { CurrentUser } from 'src/auth/decorators/user.decorator';
+import { User } from './entities/user.entity';
 
 @ApiTags('users') // Tag for grouping in Swagger
 @Controller('user')
@@ -59,15 +62,20 @@ export class UserController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard('jwt'), ACGuard)
-  @UseRoles({
-    possession: 'any',
-    action: 'delete',
-    resource: 'users',
-  })
+  @UseGuards(AuthGuard('jwt'))
   @ApiOperation({ summary: 'Delete the existing User' })
   @ApiParam({ name: 'id', description: 'The user ID', example: 1 })
-  remove(@Param('id') id: number) {
-    return this.usersService.remove(id);
+  remove(@Param('id') id: number, @CurrentUser() user: User) {
+    const targetUserId = Number(id);
+    const requesterUserId = Number(user.id);
+    const isAdmin = String(user.roles).toLowerCase() === 'admin';
+
+    if (!isAdmin && targetUserId !== requesterUserId) {
+      throw new ForbiddenException(
+        'You can only delete your own account unless you are an admin',
+      );
+    }
+
+    return this.usersService.remove(targetUserId);
   }
 }
