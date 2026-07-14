@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MYSQLHOST=${MYSQLHOST:-nozomi.proxy.rlwy.net}
+      - MYSQLPORT=${MYSQLPORT:-49987}
+      - MYSQLUSER=${MYSQLUSER:-root}
+      - MYSQLPASSWORD=${MYSQLPASSWORD:-}
+      - MYSQLDATABASE=${MYSQLDATABASE:-railway}
+      - JWT_SECRET=${JWT_SECRET:-supersecretkey}
+      - JWT_EXPIRATION=7d
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
